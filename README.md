@@ -1,4 +1,5 @@
 # OSAITAX
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24787486.svg)](https://doi.org/10.5281/zenodo.24787486)
 
 ### A forgotten architecture of early machine intelligence
 
