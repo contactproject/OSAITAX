@@ -12,6 +12,28 @@ One of its central principles was that a machine encountering something it did n
 
 This principle remains relevant to contemporary discussions surrounding artificial intelligence, hallucinations, knowledge acquisition and human-machine cooperation.
 
+## Historical chronology
+
+| Year | Development milestone |
+|------|-----------------------|
+| 1991 | Development of OSAITAX begins, according to the surviving 1999 website. |
+| 1992 | OSAITAX V2.0 copyright notice recorded in the original source code. |
+| 1993 | Surviving QuickBASIC source modules and compiled DOS application. |
+| 1999 | Website documenting the project's origins, architecture and operating principles. |
+| 2026 | Historical preservation, technical reassessment and publication on GitHub. |
+
+The historical dates are derived from surviving documentation, embedded copyright notices and archived file timestamps. File timestamps have not been independently authenticated.
+
+## Historical source material
+
+- [Original QuickBASIC source code](original-source/)
+- [Historical website and screenshots](historical-material/)
+- [Original 1999 website source](historical-material/osaitax.htm)
+- [Archival and provenance notes](ARCHIVE-NOTES.md)
+- [Original archive inventory and SHA-256 checksums](archive-inventory.csv)
+
+The repository preserves selected historical material. It is not currently a complete executable distribution.
+
 ## Purpose of this repository
 
 This repository is intended to:
