@@ -1,0 +1,811 @@
+DECLARE SUB filemenu (path$)
+DECLARE SUB trapenable ()
+DECLARE SUB bell ()
+DECLARE SUB trapdisable ()
+DECLARE SUB divider (lot)
+DECLARE SUB Defineboxes ()
+DECLARE FUNCTION closebox% ()
+DECLARE FUNCTION openbox% (boxdetails%(), style$, shadowflag%, modeflag%)
+COMMON SHARED OK, rc$, msg$(), checking$, reading$, readlen, converted$
+COMMON SHARED tax$, x$, m, a$, prebreak, ReadActive, oversize, text
+COMMON SHARED HalfBr(), Semi(), DoublePoint(), Comma(), HalfB(), WordProc
+COMMON SHARED beginning, mode, gada, fore, back, loggi, newloggi, learning
+COMMON SHARED shutdown, L, p, k, B$, CoCheck, Sign$, z, y, response$, esc, gof
+COMMON SHARED creturn, outstr$, yes, no, perco, last, perc, rej, osrc$, coswi
+COMMON SHARED shelly, omss$, omsg$, ottr$, ex$, added, factor, vidsplit
+COMMON SHARED turbofix, emit, record, alltime, allwords, time, ranta
+COMMON SHARED Directory$, Suchweg$(), trans, newbook, makebook, optimax
+COMMON SHARED target$(), dat$(), source$(), fi, nunder, NUM, at$, glang$, uu
+COMMON SHARED wx, px, k$, weed, dipht, rubb, alpha$, ChDrv$, numbers
+COMMON SHARED origin$(), ToFind$(), loops, Level, arrowpos, downlimit
+COMMON SHARED Pull, Connections, where, where(), posi(), skip(), per(), ger$
+COMMON SHARED memoris$(), me, update, PathQuery(), pep, ax$
+DIM SHARED boxone%(6), boxtwo%(6), boxthree%(6), boxfour%(6), boxfive%(6)
+  CONST borderstyle0 = "      "     '** Character sets for box borders.
+  CONST borderstyle1 = "Ú¿Ä³ÀÙ"     '** Define as many as you want.
+  CONST borderstyle2 = "É»ÍºÈ¼"     '** Each needs six characters.
+
+' $DYNAMIC
+
+
+
+REM $STATIC
+SUB blank
+hereline = CSRLIN
+LOCATE , 1: PRINT SPACE$(80);
+LOCATE hereline, 2
+END SUB
+
+SUB ChangeLanguageScreen
+              COLOR fore, back
+              uu = CSRLIN
+              LOCATE uu - 1
+              PRINT STRING$(80, 205);
+              x = LEN(" " + target$(trans) + "-" + source$(trans) + " ")
+              xx = 80 - x
+              xxx = INT(xx / 2)
+           LOCATE uu, xxx: PRINT " " + target$(trans) + "-" + source$(trans) + " ";
+            COLOR back, fore: PRINT
+END SUB
+
+SUB ColorSwitch (currrow, currcol)
+    SHARED gada
+trapdisable
+
+CALL Defineboxes                  '** Fill arrays.
+  CALL Initboxkit                   '** Set library variables.
+  REDIM box1$(8), box2$(7), box3$(5), box4$(10), box5$(1)
+fill = 24 - LEN(" " + target$(trans) + "-" + source$(trans))
+
+   getmid = 1                                   'Box 1
+  FOR bar = 1 TO 8
+  box1$(bar) = MID$(msg$(47), getmid, 15)
+  IF bar = 2 AND loggi = 1 THEN box1$(bar) = "+" + LTRIM$(box1$(bar))
+  IF bar = 4 AND newloggi = yes THEN box1$(bar) = "+" + LTRIM$(box1$(bar))
+  getmid = getmid + 15
+  NEXT bar
+ 
+   getmid = 1                                   'Box 2
+  FOR bar = 1 TO 7
+  box2$(bar) = MID$(msg$(48), getmid, 24)
+  IF bar = 6 AND learning = 1 THEN box2$(bar) = "+" + LTRIM$(box2$(bar))
+  getmid = getmid + 24
+  NEXT bar
+  box2$(1) = " " + target$(trans) + "-" + source$(trans) + SPACE$(fill)
+  box2$(2) = CHR$(43) + source$(trans) + "-" + target$(trans) + SPACE$(fill)
+ 
+   getmid = 1                                   'Box 3
+  FOR bar = 1 TO 5
+  box3$(bar) = MID$(msg$(49), getmid, 22)
+  getmid = getmid + 22
+  NEXT bar
+
+   getmid = 1                                   'Box 4
+  FOR bar = 1 TO 3
+  box4$(bar) = MID$(msg$(50), getmid, 9)
+  IF bar = 2 AND optimax = 1 THEN box4$(bar) = "+" + LTRIM$(box4$(bar))
+  getmid = getmid + 9
+  NEXT bar
+
+  box5$(1) = " Osaitax "
+
+    VIEW PRINT
+    LOCATE 1, 1: COLOR fore, back: PRINT SPACE$(80);
+    LOCATE 1, 1: PRINT msg$(31);
+    LOCATE 25, 1: PRINT SPACE$(80);
+    LOCATE 25, 1: PRINT msg$(8);
+    COLOR back, fore
+    LOCATE 1, 2: PRINT msg$(42);
+
+    currcol = 1: bars = 1
+trapenable: rerun = 1
+   DO
+    
+    DO
+    sel$ = UCASE$(INKEY$)              '** Wait for keypress.
+clock$ = TIME$
+COLOR fore, back
+LOCATE 25, 67: PRINT CHR$(179) + "  " + clock$;
+   
+   
+     LOOP WHILE sel$ = ""
+
+    SELECT CASE sel$
+    
+      CASE CHR$(27)               '** Esc key, terminate program.
+       IF boxnumber > 0 THEN boxnumber = closebox
+       currrow = 0: currcol = 0
+        EXIT DO
+
+            CASE CHR$(0) + "H"                              'Up Arrow
+                currrow = (currrow + bars - 2) MOD bars + 1
+            CASE CHR$(0) + "P"                              'Down Arrow
+                currrow = (currrow) MOD bars + 1
+            CASE CHR$(0) + "K", CHR$(0) + CHR$(15)          'Left or Shift+Tab
+                currcol = (currcol + 3) MOD 5 + 1
+            CASE CHR$(0) + "M", CHR$(9)                     'Right or Tab
+                currcol = (currcol) MOD 5 + 1
+          
+            CASE CHR$(13)                                   'Return
+             IF currrow = 0 THEN currrow = 1: GOTO invalid
+       IF currrow = 2 AND currcol = 2 THEN bell: GOTO invalid
+         IF boxnumber > 0 THEN boxnumber = closebox
+          EXIT DO
+          
+            CASE ELSE
+            bell
+
+invalid:   END SELECT
+   
+    
+  LOCATE 1, 1: COLOR fore, back: PRINT msg$(31); : COLOR back, fore
+  IF currcol = 1 THEN LOCATE 1, 2: PRINT msg$(42); : col = 2
+  IF currcol = 2 THEN LOCATE 1, 9: PRINT msg$(43); : col = 9
+  IF currcol = 3 THEN LOCATE 1, 19: PRINT msg$(44); : col = 19
+  IF currcol = 4 THEN LOCATE 1, 31: PRINT msg$(45); : col = 31
+  IF currcol = 5 THEN LOCATE 1, 73: PRINT msg$(46); : col = 71'#######????
+                     
+  IF boxnumber > 0 THEN
+  IF currcol <> oldcol THEN boxnumber = closebox: currrow = 1
+  END IF
+COLOR fore, back
+      
+'######################## box 1 ############################################
+        IF currcol = 1 AND currrow > 0 THEN
+  IF currcol <> oldcol THEN
+  bars = 8: OldRow = 0
+  LOCATE 2, col - 1  '** Setting the third argument true% turns shadowing on.
+  boxnumber = openbox(boxone%(), borderstyle1, FALSE%, FALSE%)
+  oldcol = currcol
+  END IF
+  
+    lot = 15
+    LOCATE 3, col: PRINT box1$(1)
+    LOCATE 4, col - 1: divider (lot)
+    LOCATE 5, col: PRINT box1$(2)
+    LOCATE 6, col: PRINT box1$(3)
+    LOCATE 7, col - 1: divider (lot)
+    LOCATE 8, col: PRINT box1$(4)
+    LOCATE 9, col: PRINT box1$(5)
+    LOCATE 10, col: PRINT box1$(6)
+    LOCATE 11, col - 1: divider (lot)
+    LOCATE 12, col: PRINT box1$(7)
+    LOCATE 13, col: PRINT box1$(8)
+ 
+   LOCATE currrow + 2, col
+   IF currrow = 2 THEN LOCATE 5, col
+   IF currrow > 2 THEN LOCATE currrow + 3, col
+   IF currrow = 4 THEN LOCATE 8, col
+   IF currrow > 4 THEN LOCATE currrow + 4, col
+   IF currrow = 7 THEN LOCATE 12, col
+   IF currrow > 7 THEN LOCATE currrow + 5, col
+   COLOR back, fore: PRINT box1$(currrow): COLOR fore, back
+ 
+   LOCATE 25, 1: PRINT SPACE$(66);
+   LOCATE 25, 1
+ 
+   END IF
+
+'######################## box 2 ############################################
+        IF currcol = 2 AND currrow > 0 THEN
+  IF currcol <> oldcol THEN
+  bars = 7: OldRow = 0
+  LOCATE 2, col - 1
+  boxnumber = openbox(boxtwo%(), borderstyle1, FALSE%, FALSE%)
+  oldcol = currcol
+  END IF
+ 
+    lot = 24
+    LOCATE 3, col: PRINT box2$(1)
+    LOCATE 4, col: PRINT box2$(2)   '47-51
+    LOCATE 5, col: PRINT box2$(3)
+    LOCATE 6, col - 1: divider (lot)
+    LOCATE 7, col: PRINT box2$(4)
+    LOCATE 8, col: PRINT box2$(5)
+    LOCATE 9, col - 1: divider (lot)
+    LOCATE 10, col: PRINT box2$(6)
+    LOCATE 11, col: PRINT box2$(7)
+   LOCATE currrow + 2, col
+   IF currrow = 4 THEN LOCATE 7, col
+   IF currrow > 4 THEN LOCATE currrow + 3, col
+   IF currrow = 6 THEN LOCATE 10, col
+   IF currrow > 6 THEN LOCATE currrow + 4, col
+  
+   COLOR back, fore: PRINT box2$(currrow): COLOR fore, back
+ 
+   LOCATE 25, 1: PRINT SPACE$(66);
+   LOCATE 25, 1
+ 
+   END IF
+
+
+'######################## box 3 ############################################
+        IF currcol = 3 AND currrow > 0 THEN
+  IF currcol <> oldcol THEN
+  bars = 5: OldRow = 0
+  LOCATE 2, col - 1
+  boxnumber = openbox(boxthree%(), borderstyle1, FALSE%, FALSE%)
+  oldcol = currcol
+  END IF
+
+            
+
+    lot = 22
+    LOCATE 3, col: PRINT box3$(1)
+    LOCATE 4, col - 1: divider (lot)
+    LOCATE 5, col: PRINT box3$(2)   '47-51
+    LOCATE 6, col: PRINT box3$(3)
+    LOCATE 7, col - 1: divider (lot)
+    LOCATE 8, col: PRINT box3$(4)
+    LOCATE 9, col: PRINT box3$(5)
+
+   LOCATE currrow + 2, col
+   IF currrow = 2 THEN LOCATE 5, col
+   IF currrow > 2 THEN LOCATE currrow + 3, col
+   IF currrow = 4 THEN LOCATE 8, col
+   IF currrow > 4 THEN LOCATE currrow + 4, col
+   COLOR back, fore: PRINT box3$(currrow): COLOR fore, back
+ 
+   LOCATE 25, 1: PRINT SPACE$(66);
+   LOCATE 25, 1
+ 
+   END IF
+
+'######################## box 4 ############################################
+        IF currcol = 4 AND currrow > 0 THEN
+  IF currcol <> oldcol THEN
+  bars = 3: OldRow = 0
+  LOCATE 2, col
+  boxnumber = openbox(boxfour%(), borderstyle1, FALSE%, FALSE%)
+  oldcol = currcol
+  END IF
+ 
+  
+    lot = 9
+    LOCATE 3, col + 1: PRINT box4$(1)
+    LOCATE 4, col: divider (lot)
+    LOCATE 5, col + 1: PRINT box4$(2) '47-51
+    LOCATE 6, col + 1: PRINT box4$(3)
+   
+   LOCATE currrow + 2, col + 1
+   IF currrow = 2 THEN LOCATE 5, col + 1
+   IF currrow > 2 THEN LOCATE currrow + 3, col + 1
+  
+   COLOR back, fore: PRINT box4$(currrow): COLOR fore, back
+ 
+   LOCATE 25, 1: PRINT SPACE$(66);
+   LOCATE 25, 1
+ 
+   END IF
+
+'######################## box 5 ############################################
+        IF currcol = 5 AND currrow > 0 THEN
+  IF currcol <> oldcol THEN
+  bars = 1: OldRow = 0
+  LOCATE 2, col - 1
+  boxnumber = openbox(boxfive%(), borderstyle1, FALSE%, FALSE%)
+  oldcol = currcol
+  END IF
+ 
+    lot = 9
+    LOCATE 3, col: PRINT box5$(1)
+
+   LOCATE currrow + 2, col
+   IF currrow = 3 THEN LOCATE 6, col
+   IF currrow > 3 THEN LOCATE currrow + 3, col
+   COLOR back, fore: PRINT box5$(currrow): COLOR fore, back
+ 
+   LOCATE 25, 1: PRINT SPACE$(66);
+   LOCATE 25, 1
+ 
+   END IF
+'######################### Help Bar #########################################
+IF currrow > 0 THEN
+        IF currcol = 1 THEN
+     IF currrow = 1 THEN PRINT msg$(52);
+     IF currrow = 2 THEN PRINT msg$(34);
+     IF currrow = 3 THEN PRINT msg$(132);
+     IF currrow = 4 THEN PRINT msg$(113);
+     IF currrow = 5 THEN PRINT msg$(51);
+     IF currrow = 6 THEN PRINT msg$(37);
+     IF currrow = 7 THEN PRINT msg$(22);
+     IF currrow = 8 THEN PRINT msg$(85);
+END IF
+        IF currcol = 2 THEN
+     IF currrow = 1 THEN PRINT msg$(61);
+     IF currrow = 2 THEN PRINT msg$(90);
+     IF currrow = 3 THEN PRINT msg$(62);
+     IF currrow = 4 THEN PRINT msg$(93);
+     IF currrow = 5 THEN PRINT msg$(127);
+     IF currrow = 6 THEN PRINT msg$(87);
+     IF currrow = 7 THEN PRINT msg$(86);
+     END IF
+
+        IF currcol = 3 THEN
+     IF currrow = 1 THEN PRINT msg$(89);                  '####?
+     IF currrow = 2 THEN PRINT msg$(79);
+     IF currrow = 3 THEN PRINT msg$(94);
+     IF currrow = 4 THEN PRINT msg$(80);
+     IF currrow = 5 THEN PRINT msg$(97);
+     END IF
+
+        IF currcol = 4 THEN
+     IF currrow = 1 THEN PRINT msg$(88);
+     IF currrow = 2 THEN PRINT msg$(63);
+     IF currrow = 3 THEN PRINT msg$(133);
+     END IF
+
+     IF currcol = 5 THEN
+     IF currrow = 1 THEN PRINT msg$(109);
+     END IF
+
+  END IF
+
+COLOR back, fore: OldRow = currrow
+LOOP
+
+trapenable
+END SUB
+
+'
+SUB Defineboxes
+'ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+'³  Fill the three arrays with data which defines each box. ³
+'³  Remember the total combined size of active (on screen)  ³
+'³  boxes cannot exceed 4000 characters (two full screens). ³
+'ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+'** First box.
+
+  boxone%(1) = 17      '** Width in columns.
+  boxone%(2) = 13      '** Depth in rows.
+  boxone%(3) = back       '** Interior backgound color.
+  boxone%(4) = fore      '** Border foreground color.
+  boxone%(5) = back       '** Border background color.
+  boxone%(6) = 0       '** Explosion speed - not used until Month 3.
+
+'** Second box.
+
+  boxtwo%(1) = 26
+  boxtwo%(2) = 11
+  boxtwo%(3) = back
+  boxtwo%(4) = fore
+  boxtwo%(5) = back
+  boxtwo%(6) = 0
+
+  boxthree%(1) = 24
+  boxthree%(2) = 9
+  boxthree%(3) = back
+  boxthree%(4) = fore
+  boxthree%(5) = back
+  boxthree%(6) = 0
+
+  boxfour%(1) = 11
+  boxfour%(2) = 6
+  boxfour%(3) = back
+  boxfour%(4) = fore
+  boxfour%(5) = back
+  boxfour%(6) = 0
+
+  boxfive%(1) = 11
+  boxfive%(2) = 3
+  boxfive%(3) = back
+  boxfive%(4) = fore
+  boxfive%(5) = back
+  boxfive%(6) = 0
+
+
+'ÚÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ¿
+'³  You can define as many different boxes as you need,  ³
+'³  BOX1.BAS currently limits the number on screen to 4. ³
+'³  3 boxes are defined here. Each box needs an integer  ³
+'³  array to hold info such as colours and size.         ³
+'ÀÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÙ
+
+
+END SUB
+
+SUB divider (lot)
+ PRINT CHR$(195) + STRING$(lot, 196) + CHR$(180)
+END SUB
+
+SUB filemenu (path$)
+SHARED at$
+
+IF RTRIM$(LEFT$(path$, 2)) <> "" AND INSTR(LEFT$(path$, 2), ":") = 2 THEN SHELL LEFT$(path$, 2)
+IF LEN(path$) = 2 AND INSTR(LEFT$(path$, 2), ":") = 2 THEN path$ = path$ + "\"
+CHDIR path$
+
+doagain:
+
+EOFTYPE = 0: FILETYPE = 1: DIRTYPE = 2
+FileEntries = 1: allentries = 0: array8 = 0
+
+
+pagelen = 15    'Variables: Length of page
+BarLength = 18  'Length of bar
+cols = 4        'Number of columns
+row1 = 10       'Starting row of display window
+
+VIEW PRINT
+LOCATE 25, 1
+COLOR fore, back
+PRINT SPACE$(80);
+LOCATE 25, 1
+PRINT msg$(108);
+COLOR back, fore
+
+SHELL "dir " + path$ + " >direct.tmp"
+SHELL "dictsort <direct.tmp >tmpfile.tmp"
+KILL "Direct.TMP"
+GetFiles = FREEFILE
+
+OPEN "I", GetFiles, "TmpFile.Tmp"
+   DO UNTIL EOF(GetFiles)
+      LINE INPUT #GetFiles, EntryLine$
+IF EntryLine$ <> "" THEN
+      
+      IF MID$(EntryLine$, 10, 3) <> "EXE" OR MID$(EntryLine$, 10, 3) <> "COM" THEN allentries = allentries + 1
+      END IF
+       LOOP
+      CLOSE #GetFiles
+
+LOCATE 9, 1
+COLOR fore, back
+PRINT SPACE$(80);
+LOCATE 9, 1
+PRINT " " + LEFT$(path$, 79)
+COLOR back, fore
+
+REDIM file$(INT(allentries / cols), cols)
+
+
+'LOCATE 1, 1: PRINT allentries; allentries / 6;
+COLOR back, fore
+allentries = 0
+SHELL "echo End Of File >>TmpFile.Tmp"
+OPEN "I", GetFiles, "TmpFile.Tmp"
+     DO
+   DO UNTIL EOF(GetFiles)
+     
+      LINE INPUT #GetFiles, EntryLine$
+IF EntryLine$ <> "" THEN
+     
+         ' Get first character from the line for test:
+         TestCh$ = LEFT$(EntryLine$, 12)
+         IF TestCh$ = "DIRECT   TMP" THEN GOTO MoreLoop
+
+IF MID$(EntryLine$, 10, 3) = "EXE" OR MID$(EntryLine$, 10, 3) = "COM" THEN
+         GOTO MoreLoop
+         END IF
+
+         TestCh$ = LEFT$(EntryLine$, 1)
+         IF TestCh$ <> " " THEN EXIT DO
+
+MoreLoop:
+      END IF
+       LOOP
+
+   ' Entry or EOF found, decide which:
+   IF EOF(GetFiles) THEN
+  EntryType = EOFTYPE
+      GetEntry$ = ""
+      EXIT DO
+
+   ELSE           ' Not EOF, either a file or a directory.
+IF LEFT$(EntryLine$, 2) = ". " THEN GOTO no
+      ' Build and return the entry name:
+      EntryName$ = RTRIM$(LEFT$(EntryLine$, 8))
+     
+      ' Test for extension and add to name if there is one:
+      EntryExt$ = RTRIM$(MID$(EntryLine$, 10, 3))
+      IF EntryExt$ <> "" THEN
+         txq = LEN(EntryName$)
+         GetEntry$ = EntryName$ + SPACE$(8 - txq) + "." + EntryExt$
+      ELSE
+         GetEntry$ = EntryName$
+     
+      END IF
+
+      ' Determine the entry type, and return that
+      ' value to the point where GetEntry$ was called:
+      
+      IF MID$(EntryLine$, 15, 3) = "DIR" THEN
+         EntryType = DIRTYPE           ' Directory
+
+  
+    
+      array8 = array8 + 1:
+      IF array8 = cols + 1 THEN
+      array8 = 1: FileEntries = FileEntries + 1
+      END IF
+
+pr = LEN(GetEntry$) + 1
+      file$(FileEntries, array8) = " " + GetEntry$ + SPACE$(BarLength - (pr + 5)) + "<DIR>"
+      
+     ELSE
+         EntryType = FILETYPE           ' File
+      
+      array8 = array8 + 1:
+      IF array8 = cols + 1 THEN
+      array8 = 1: FileEntries = FileEntries + 1
+       END IF
+
+pr = LEN(GetEntry$) + 1
+      file$(FileEntries, array8) = " " + GetEntry$ + SPACE$(BarLength - pr)
+     
+      END IF
+no:
+END IF
+    
+     LOOP
+
+CLOSE #GetFiles
+KILL "tmpfile.tmp"
+  currcol = 1: currrow = 1: one = 1: oner = 1
+ page = 1
+
+ GOSUB showpage
+ currrow = 1
+ DO
+        DO                                      'Wait for key
+            kbd$ = UCASE$(INKEY$)
+
+clock$ = TIME$
+COLOR fore, back
+VIEW PRINT
+
+
+
+LOCATE 25, 67: PRINT CHR$(179) + "  " + clock$;
+VIEW PRINT 2 TO 24
+GOSUB locator
+
+LOOP UNTIL kbd$ <> ""
+         
+  IF kbd$ >= "0" AND kbd$ <= "9" OR kbd$ >= "A" AND kbd$ <= "Z" OR kbd$ = "." THEN
+  IF kbd$ <> oldkbd$ THEN one = 1: oner = 1
+      oldkbd$ = kbd$
+rere:
+FOR sw = one TO FileEntries
+FOR ws = oner TO cols
+ IF LEFT$(LTRIM$(file$(sw, ws)), 1) = kbd$ THEN
+COLOR back, fore
+     LOCATE currrow + row1 - pang - 1, (Col1 - 12) + (currcol * BarLength)
+PRINT file$(currrow, currcol);
+
+     currrow = sw: currcol = ws
+    IF ws = cols THEN one = sw + 1: oner = 1 ELSE oner = ws + 1: one = sw
+    IF one > FileEntries THEN one = 1
+    IF LEFT$(LTRIM$(file$(one, oner)), 1) <> kbd$ THEN one = 1: oner = 1
+     kbd$ = ""
+    GOTO nomore
+
+END IF
+NEXT ws
+NEXT sw
+BEEP
+one = 1: oner = 1
+
+
+nomore:
+
+    END IF
+
+        SELECT CASE kbd$
+          
+            CASE CHR$(0) + "H"                              'Up Arrow
+COLOR back, fore
+GOSUB locator
+currrow = (currrow + (FileEntries - 2)) MOD FileEntries + 1
+
+            CASE CHR$(0) + "P"                              'Down Arrow
+ COLOR back, fore
+ GOSUB locator
+currrow = (currrow) MOD FileEntries + 1
+          
+            CASE CHR$(0) + "K", CHR$(0) + CHR$(15)          'Left or Shift+Tab
+COLOR back, fore
+GOSUB locator
+currcol = (currcol + cols - 2) MOD cols + 1
+
+            CASE CHR$(0) + "M", CHR$(9)                     'Right or Tab
+COLOR back, fore
+GOSUB locator
+currcol = (currcol) MOD cols + 1
+          
+              CASE CHR$(27)                                   'Esc
+                ax$ = CHR$(27)
+                COLOR back, fore
+                CLS
+                finished = 1
+              
+            CASE CHR$(13)                                    ' Enter
+              dcheck$ = RIGHT$(file$(currrow, currcol), 5)
+              
+              ax$ = RTRIM$(file$(currrow, currcol))
+              ax$ = LTRIM$(ax$)
+             
+              ext = INSTR(1, ax$, ".")
+              pang = LEN(ax$)
+             
+        IF dcheck$ = "<DIR>" THEN
+              change$ = LEFT$(ax$, 8)
+              CHDIR RTRIM$(change$)
+              ERASE file$
+
+'SHELL "ChDir " + LEFT$(path$, 2) + " >ChDir.Tmp"
+SHELL "ChDir >ChDir.Tmp"
+GetFiles = FREEFILE
+OPEN "I", GetFiles, "ChDir.Tmp"
+LINE INPUT #GetFiles, path$
+CLOSE #GetFiles
+KILL "ChDir.Tmp"
+             
+              GOTO doagain
+              END IF
+
+          IF ext <> 0 THEN
+              ext$ = MID$(ax$, 9, pang - 8)
+              ax$ = LEFT$(ax$, 8)
+              ax$ = RTRIM$(ax$) + ext$
+              END IF
+
+              finished = 1
+              IF ax$ = "" THEN BEEP: finished = 0
+              
+            
+           CASE ELSE
+            
+        END SELECT
+
+
+    LOOP UNTIL finished = 1
+   GOTO IsDone
+
+showpage:
+VIEW PRINT row1 TO 24
+CLS 2
+LOCATE row1, 7
+
+pag = (pagelen * (page - 1)) + 1
+pang = (pagelen * (page - 1))
+
+herego = pag + pagelen - 1: IF herego > FileEntries THEN herego = FileEntries
+
+FOR sw = pag TO herego
+FOR ws = 1 TO cols
+
+IF RTRIM$(file$(sw, ws)) <> "" THEN
+ cs = POS(c): IF cs > cols * BarLength THEN PRINT : LOCATE , 7
+ END IF
+
+PRINT file$(sw, ws);
+
+NEXT ws
+NEXT sw
+Col1 = 1
+
+
+RETURN
+
+
+
+locator:
+
+IF currrow > herego THEN
+COLOR back, fore
+
+ page = page + 1
+ GOSUB showpage
+ RETURN
+ END IF
+
+ IF currrow < pag THEN
+COLOR back, fore
+
+page = page - 1
+ GOSUB showpage
+
+  COLOR fore, back
+  RETURN
+ END IF
+
+LOCATE currrow + row1 - pang - 1, (Col1 - 12) + (currcol * BarLength)' + 8
+  
+  IF file$(currrow, currcol) = "" THEN PRINT SPACE$(BarLength);
+  PRINT file$(currrow, currcol);
+
+
+
+
+RETURN
+
+
+
+
+
+IsDone:
+ERASE file$
+COLOR back, fore ': CLS ': LOCATE 10, 35: PRINT "###" + ax$ + "###"
+at$ = ax$: ax$ = ""
+IF RIGHT$(path$, 1) <> "\" THEN path$ = path$ + "\"
+END SUB
+
+SUB GetTurbo
+10050 PRINT msg$(71);
+10060 ATT$ = INKEY$: IF ATT$ = "" THEN 10060
+      IF ATT$ = CHR$(13) THEN factor = 15: PRINT "5": GOTO 10100
+      IF ATT$ < "1" THEN bell: GOTO 10060
+      IF ATT$ > "9" THEN bell: GOTO 10060
+      PRINT ATT$
+      factor = VAL(ATT$) * turbofix
+10100 uu = CSRLIN: optimax = 1:
+
+END SUB
+
+SUB index (csa, letters, data$())
+csa = 0
+FOR idx = 1 TO letters
+IF alpha$ = data$(idx) THEN csa = idx: EXIT FOR
+NEXT idx
+
+END SUB
+
+SUB ShowFiles (ath$)
+    
+     PRINT
+     IF RIGHT$(ath$, 1) <> "\" THEN ath$ = ath$ + "\"
+     PRINT : COLOR fore, back: PRINT STRING$(80, 205); : es = CSRLIN
+      FILES ath$: se = CSRLIN: VIEW PRINT es TO se
+     CLS 2: PRINT " "; : FILES ath$: VIEW PRINT 2 TO 24
+      LOCATE se: PRINT STRING$(80, 205): COLOR back, fore: PRINT
+
+END SUB
+
+SUB TranslateSetUp
+       gada = 5: CLS : VIEW PRINT: COLOR fore, back
+       LOCATE 1, 1: PRINT SPACE$(80); : LOCATE 1, 1
+       PRINT msg$(52)
+LOCATE 25, 1: PRINT SPACE$(80);
+LOCATE 25, 1
+PRINT msg$(109);
+       COLOR back, fore
+       VIEW PRINT 2 TO 24
+
+END SUB
+
+SUB whatletters (gotletter$(), letters, data$())
+letters = 0
+FOR what = 1 TO 255
+IF gotletter$(what) <> "" THEN letters = letters + 1
+NEXT what
+
+ERASE data$
+REDIM data$(letters)
+letters = 0
+
+FOR what = 1 TO 255
+IF gotletter$(what) <> "" THEN
+letters = letters + 1
+data$(letters) = gotletter$(what)
+END IF
+NEXT what
+
+END SUB
+
+SUB WriteScreen
+       gada = 6
+       CLS 2
+       VIEW PRINT
+       LOCATE 1, 1: COLOR fore, back: PRINT SPACE$(80);
+       LOCATE 1, 1
+       PRINT msg$(34);
+       LOCATE 25, 1: PRINT SPACE$(80);
+       LOCATE 25, 1: PRINT msg$(109);
+
+       COLOR back, fore
+       VIEW PRINT 2 TO 24
+       LOCATE 2
+END SUB
+
