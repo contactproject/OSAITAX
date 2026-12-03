@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this historical software or its documentation in your research, please cite it as follows."
+title: "OSAITAX V2.0 - A Forgotten Architecture of Early Machine Intelligence"
+authors:
+  - family-names: "Habich-Traut"
+    given-names: "Erich"
+type: software
+repository-code: "https://github.com/contactproject/OSAITAX"
+url: "https://contactproject.org/osaitax-v2-0-a-forgotten-architecture-of-early-machine-language-intelligence/"
+keywords:
+  - artificial intelligence
+  - machine intelligence
+  - software archaeology
+  - QuickBASIC
+  - Amstrad
+  - knowledge acquisition
+  - human-machine interaction
+  - historical software
